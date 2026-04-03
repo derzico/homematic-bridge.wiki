@@ -106,3 +106,47 @@ Die Bridge konvertiert RGB → HSV intern.
 ---
 
 *[← Shelly](Shelly) | [API-Referenz →](API-Referenz) | [Web-Interface →](Web-Interface) | [← Home](Home)*
+
+---
+
+## HTTP-Steuerung: Loxone → HmIP
+
+Über **Virtuelle HTTP-Ausgänge** in Loxone Config kann Loxone die Bridge steuern.
+
+**Virtuellen HTTP-Ausgang anlegen** (Peripherie → Virtuell → Virtueller HTTP-Ausgang):
+
+| Feld | Wert |
+|---|---|
+| Adresse | `http://<bridge-ip>:8080` |
+| Header | `X-API-Key: <key>` und `Content-Type: application/json` |
+
+### Schalten
+
+| Feld | Wert |
+|---|---|
+| Befehl EIN | `/hmipSwitch` |
+| Body EIN | `{"device":"<ID>","on":true,"channelIndex":1}` |
+| Befehl AUS | `/hmipSwitch` |
+| Body AUS | `{"device":"<ID>","on":false,"channelIndex":1}` |
+
+### Dimmer
+
+| Feld | Wert |
+|---|---|
+| Befehl EIN | `/hmipDimmer` |
+| Body EIN | `{"device":"<ID>","dimLevel":<v>,"channelIndex":1}` |
+| Body AUS | `{"device":"<ID>","dimLevel":0,"channelIndex":1}` |
+
+`<v>` = Ausgabewert des Lichtsteuerungsbausteins (0–100).
+
+### RGB-Licht
+
+| Feld | Wert |
+|---|---|
+| Befehl EIN | `/hmipRGB` |
+| Body EIN | `{"device":"<ID>","rgb":"R=<vR>,G=<vG>,B=<vB>","channelIndex":1}` |
+| Body AUS | `{"device":"<ID>","rgb":"R=0,G=0,B=0","channelIndex":1}` |
+
+`<vR>`, `<vG>`, `<vB>` = RGB-Ausgänge des Lichtsteuerungsbausteins (0–255).
+
+Die Geräte-ID und den Channel-Index findet man in der Weboberfläche unter `/devices/<id>`.

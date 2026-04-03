@@ -158,3 +158,29 @@ Status `"degraded"` bedeutet: WebSocket nicht verbunden oder Snapshot älter als
 ---
 
 *Weitere Seiten: [Home](Home) | [Konfiguration](Konfiguration) | [HmIP](Homematic-IP) | [Shelly](Shelly) | [Loxone](Loxone-UDP) | [API](API-Referenz) | [Web-Interface](Web-Interface)*
+
+---
+
+## Update
+
+```bash
+git pull
+docker compose up -d --build
+docker compose logs -f
+```
+
+`config/`, `data/` und `logs/` bleiben durch die Volume-Mounts erhalten. Token und API-Key müssen **nicht** neu generiert werden.
+
+---
+
+## Troubleshooting
+
+| Problem | Lösung |
+|---|---|
+| `Kein homematic_token` | `python app/request_token.py` ausführen |
+| `devices_count: 0` in `/healthz` | Bridge neu starten, triggert `getSystemState` |
+| WebSocket verbindet nicht | HCU-Hostname/IP prüfen; bei SSL-Fehlern `ssl_verify: false` setzen |
+| `401 Unauthorized` bei API | `X-API-Key`-Header prüfen; Key aus `data/api_key.txt` |
+| Login schlägt fehl | Standard-Passwort = API-Key; oder `python app/set_password.py` |
+| Logs erscheinen nicht | `log_level` in `internal_config.yaml` auf `info` oder `debug` setzen |
+| Shelly-Geräte nicht gefunden | `scan_networks` in config.yaml prüfen; Scan unter `/shelly` manuell starten |

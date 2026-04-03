@@ -137,3 +137,33 @@ Die Konfiguration kann auch über die Web-Oberfläche unter `/config` bearbeitet
 ---
 
 *Weitere Seiten: [Home](Home) | [Installation](Installation-und-Docker) | [HmIP](Homematic-IP) | [Shelly](Shelly) | [Loxone](Loxone-UDP) | [API](API-Referenz) | [Web-Interface](Web-Interface)*
+
+---
+
+## Sicherheit
+
+> **Hinweis:** Die Bridge kommuniziert über **HTTP (Port 8080)** ohne TLS. API-Key und Session-Cookies sind im Netzwerktraffic im Klartext sichtbar. Im lokalen Heimnetz ist das Risiko begrenzt. Für externen Zugriff empfiehlt sich ein **TLS-Reverse-Proxy** (z. B. Caddy, Nginx).
+
+### SSL/TLS zur HCU (optional)
+
+Standardmäßig ist `ssl_verify: false`. Für eine verifizierte Verbindung:
+
+**1. Zertifikat von der HCU herunterladen:**
+
+```bash
+openssl s_client -connect <HCU-IP>:9001 -showcerts </dev/null 2>/dev/null \
+  | openssl x509 -outform PEM > config/hcu.crt
+```
+
+**2. `config/config.yaml` anpassen:**
+
+```yaml
+ssl_verify: true
+ssl_cert_path: config/hcu.crt
+```
+
+**3. Bridge neu starten.**
+
+> Das HCU-Zertifikat ist auf den internen CN ausgestellt (z. B. `HCU1-3014F711A00045E26991E461`), nicht auf den mDNS-Hostname. Die Hostname-Prüfung wird daher intern deaktiviert, die Zertifikatsprüfung bleibt aktiv.
+
+> `*.crt`-Dateien sind in `.gitignore` eingetragen und werden nicht ins Repository eingecheckt.

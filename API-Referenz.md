@@ -8,7 +8,7 @@ Alle API-Endpunkte erfordern den Header `X-API-Key: <key>`. Den API-Key findet m
 X-API-Key: mein-api-key-hier
 ```
 
-Ist `REQUIRE_API_KEY: false` in der Konfiguration gesetzt, entfällt die Authentifizierung (nur für lokale Entwicklung).
+Ist `require_api_key: false` in `config.yaml` gesetzt, entfällt die Authentifizierung.
 
 ---
 
@@ -25,11 +25,11 @@ Content-Type: application/json
 }
 ```
 
-| Feld | Typ | Pflicht | Beschreibung |
-|---|---|---|---|
-| `device` | string | ✓ | HmIP Geräte-ID |
-| `on` | bool | ✓ | `true` = ein, `false` = aus |
-| `channelIndex` | int | ✓ | Kanalindex (meist 1) |
+**GET-Variante** (z. B. für einfache URL-Aufrufe aus Loxone):
+
+```
+GET /hmipSwitch?device=3014F711A0001234AB5678&on=true&channelIndex=1
+```
 
 ---
 
@@ -41,54 +41,32 @@ Content-Type: application/json
 
 {
   "device": "3014F711A0001234AB5678",
-  "dimLevel": 0.75,
+  "dimLevel": 75,
   "channelIndex": 1
 }
 ```
 
-`dimLevel`: 0.0 (aus) – 1.0 (voll)
-
----
-
-## HmIP – Rollläden
-
-```http
-POST /hmipShutter
-Content-Type: application/json
-
-{
-  "device": "3014F711A0001234AB5678",
-  "level": 0.5,
-  "channelIndex": 1
-}
-```
-
-`level`: 0.0 (geschlossen) – 1.0 (offen)
+`dimLevel`: 0–100 (Prozent). `0` = ausschalten.
 
 ---
 
 ## HmIP – RGB-Licht
 
 ```http
-POST /hmipColor
+POST /hmipRGB
 Content-Type: application/json
 
 {
   "device": "3014F711A0001234AB5678",
-  "hue": 120,
-  "saturation": 1.0,
-  "dimLevel": 0.8,
-  "channelIndex": 2
+  "rgb": "R=50,G=30,B=100",
+  "channelIndex": 1
 }
 ```
 
-| Feld | Bereich | Beschreibung |
-|---|---|---|
-| `hue` | 0–360 | Farbton |
-| `saturation` | 0.0–1.0 | Sättigung |
-| `dimLevel` | 0.0–1.0 | Helligkeit |
+Format: `R=<0-255>,G=<0-255>,B=<0-255>` (Loxone-kompatibel, `%`-Zeichen optional).  
+`R=0,G=0,B=0` schaltet das Licht aus.
 
-Alternativ kann Loxone RGB-Werte senden (`R=50,G=100,B=200`) – die Bridge konvertiert automatisch.
+> Das Gerät schaltet sich automatisch ein – kein separater Switch-Aufruf nötig.
 
 ---
 
@@ -105,7 +83,7 @@ Content-Type: application/json
 }
 ```
 
-Bereich: 4,5 – 30,5 °C
+Bereich: **4,5 – 30,5 °C**
 
 ---
 
@@ -117,9 +95,7 @@ Content-Type: application/json
 
 {
   "mode": "both",
-  "signal": "FULL_ALARM",
-  "device": "3014F711A0001234AB5678",
-  "channelIndex": 2
+  "signal": "FULL_ALARM"
 }
 ```
 
@@ -147,34 +123,54 @@ Content-Type: application/json
 
 ---
 
+## HmIP – Gerätezustand abfragen
+
+```http
+GET /hmipState?device=3014F711A0001234AB5678&channelIndex=1
+X-API-Key: <key>
+```
+
+Beispiel-Antwort (Schalter):
+```json
+{
+  "on": true,
+  "functionalChannelType": "SWITCH_CHANNEL"
+}
+```
+
+Liefert den aktuellen Zustand aus dem lokalen Snapshot – kein Live-Abruf von der HCU.
+
+---
+
 ## Shelly – Schalten
 
 ```http
-POST /shellySwitch
+POST /shelly/<ip>/relay/<channel>
 Content-Type: application/json
 
-{
-  "ip": "192.168.2.142",
-  "channel": 0,
-  "on": true
-}
+{ "on": true }
 ```
 
 ---
 
-## Geräteliste
+## Healthcheck
 
 ```http
-GET /api/devices
+GET /healthz
 ```
 
-Gibt alle Geräte aller Adapter als JSON zurück.
-
-```http
-GET /api/shelly
+```json
+{
+  "ws_connected": true,
+  "snapshot_age_ms": 1234,
+  "devices_count": 42,
+  "pending_requests": 0,
+  "status": "ok"
+}
 ```
 
-Gibt alle Shelly-Geräte mit aktuellem Status zurück.
+`status`: `ok` | `degraded` | `unhealthy`  
+`degraded` = WebSocket getrennt oder Snapshot älter als 60 Sekunden.
 
 ---
 
@@ -183,26 +179,19 @@ Gibt alle Shelly-Geräte mit aktuellem Status zurück.
 Diese Endpunkte erfordern einen eingeloggten Browser-Session (kein API-Key):
 
 ```http
-POST /alarm/test-smoke
+POST /alarm/test-smoke   # 5s Vollalarm auf allen Sirenen
+POST /alarm/clear-smoke  # Alle Sirenen auf NO_ALARM
 ```
-Löst 5 Sekunden Vollalarm auf allen Sirenen aus.
-
-```http
-POST /alarm/clear-smoke
-```
-Setzt alle Sirenen auf `NO_ALARM`.
 
 ---
 
 ## Antwortformat
 
-Alle API-Endpunkte antworten mit JSON:
-
 ```json
 { "success": true }
 ```
 
-oder bei Fehler:
+Bei Fehler:
 
 ```json
 { "success": false, "error": "Fehlerbeschreibung" }
