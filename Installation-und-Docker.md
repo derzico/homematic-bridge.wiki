@@ -41,7 +41,7 @@ Der erzeugte Hash wird in `config/internal_config.yaml` unter `web_password_hash
 ### 4. HmIP-Token anfordern (einmalig)
 
 ```bash
-python app/request_token.py
+docker compose run --rm homematic-bridge python app/request_token.py
 ```
 
 Das Skript führt interaktiv durch den Pairing-Prozess und speichert Token und Plugin-ID in `config/config.yaml`. Während des Pairings muss der blaue Taster an der HCU gedrückt werden.
@@ -177,7 +177,7 @@ docker compose logs -f
 
 | Problem | Lösung |
 |---|---|
-| `Kein homematic_token` | `python app/request_token.py` ausführen |
+| `Kein homematic_token` | `docker compose run --rm homematic-bridge python app/request_token.py` ausführen |
 | `devices_count: 0` in `/healthz` | Bridge neu starten, triggert `getSystemState` |
 | WebSocket verbindet nicht | HCU-Hostname/IP prüfen; bei SSL-Fehlern `ssl_verify: false` setzen |
 | `401 Unauthorized` bei API | `X-API-Key`-Header prüfen; Key aus `data/api_key.txt` |
