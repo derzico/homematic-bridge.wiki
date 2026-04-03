@@ -1,6 +1,6 @@
 # Web-Interface
 
-Das Web-Interface ist unter `http://<bridge-ip>:8080` erreichbar. Es erfordert einen Login (Benutzername + Passwort), der mit `python app/set_password.py` gesetzt wird.
+Das Web-Interface ist unter `http://<bridge-ip>:8080` erreichbar. Es erfordert einen Login (Benutzername + Passwort), das über die Web-Oberfläche oder per Befehl gesetzt wird.
 
 ## Seiten
 
@@ -80,15 +80,27 @@ Web-basierter Editor für `config.yaml`:
 
 ## Login
 
-Die Authentifizierung nutzt Server-seitige Sessions (Cookie). Passwort setzen:
+Die Authentifizierung nutzt Server-seitige Sessions (Cookie).
+
+**Standard-Passwort:** API-Key aus `data/api_key.txt` (wird beim ersten Start automatisch generiert).
+
+**Eigenes Passwort setzen:**
 
 ```bash
+# Mit Docker (empfohlen):
+docker compose exec homematic-bridge python app/set_password.py
+
+# Ohne Docker:
 python app/set_password.py
 ```
 
-Nach dem Login bleibt die Session aktiv bis der Browser geschlossen wird oder der Server neu startet (bei verändertem Secret Key).
+Das Skript fragt interaktiv nach dem neuen Passwort und speichert den Hash in `config/internal_config.yaml`. Danach Bridge neu starten:
 
-Der Secret Key wird in `data/secret_key.bin` gespeichert (wird automatisch generiert). Beim Docker-Deployment ist `./data` als Volume eingehängt, sodass der Key über Neustarts erhalten bleibt.
+```bash
+docker compose restart
+```
+
+> Der Secret Key für Sessions liegt in `data/secret_key.bin` (auto-generiert, per Volume persistent). Sessions bleiben nach einem Neustart gültig.
 
 ---
 
