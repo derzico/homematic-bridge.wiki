@@ -1,5 +1,7 @@
 # Konfiguration
 
+[Deutsch](Konfiguration) | [English](Configuration)
+
 Die Bridge verwendet zwei Konfigurationsdateien:
 
 | Datei | Zweck | In Git |

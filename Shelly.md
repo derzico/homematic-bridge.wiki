@@ -1,5 +1,7 @@
 # Shelly-Integration
 
+[Deutsch](Shelly) | [English](Shelly-en)
+
 Die Bridge erkennt Shelly-Geräte automatisch im Netzwerk und ermöglicht Steuerung sowie direkten Zugriff auf die Shelly-Web-Oberfläche über einen integrierten Proxy.
 
 ## Unterstützte Generationen

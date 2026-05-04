@@ -1,5 +1,7 @@
 # API-Referenz
 
+[Deutsch](API-Referenz) | [English](API-Reference)
+
 Alle API-Endpunkte erfordern den Header `X-API-Key: <key>`. Den API-Key findet man in `data/api_key.txt` oder in der Web-Oberfläche unter `/config`.
 
 ## Authentifizierung

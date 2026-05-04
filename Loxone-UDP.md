@@ -1,5 +1,7 @@
 # Loxone UDP Push
 
+[Deutsch](Loxone-UDP) | [English](Loxone-UDP-en)
+
 Bei jedem HmIP-Event (Delta-Update via WebSocket) werden die betroffenen Kanalzustände als UDP-Pakete an den Loxone Miniserver gesendet.
 
 ## Konfiguration

@@ -1,5 +1,7 @@
 # Homematic IP
 
+[Deutsch](Homematic-IP) | [English](Homematic-IP-en)
+
 Die Bridge verbindet sich über einen persistenten WebSocket mit der Homematic IP Cloud Control Unit (CCU / HCU) und empfängt Echtzeit-Events.
 
 ## Verbindung

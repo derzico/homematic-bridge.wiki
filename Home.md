@@ -1,5 +1,7 @@
 # Homematic Bridge
 
+[Deutsch](Home) | [English](Home-en)
+
 **homematic-bridge** ist eine Python-Bridge zwischen Homematic IP (HmIP) und externen Systemen wie Shelly und Loxone. Sie stellt eine Web-Oberfläche sowie eine HTTP-API zur Steuerung von Geräten bereit.
 
 ## Übersicht

@@ -1,5 +1,7 @@
 # Web-Interface
 
+[Deutsch](Web-Interface) | [English](Web-Interface-en)
+
 Das Web-Interface ist unter `http://<bridge-ip>:8080` erreichbar. Es erfordert einen Login (Benutzername + Passwort), das über die Web-Oberfläche oder per Befehl gesetzt wird.
 
 ## Seiten

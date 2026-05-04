@@ -1,5 +1,7 @@
 # Installation und Docker
 
+[Deutsch](Installation-und-Docker) | [English](Installation-and-Docker)
+
 ## Voraussetzungen
 
 - Docker und Docker Compose (empfohlen)
