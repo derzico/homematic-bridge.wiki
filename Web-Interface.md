@@ -9,19 +9,15 @@ Das Web-Interface ist unter `http://<bridge-ip>:8080` erreichbar. Es erfordert e
 ### Dashboard (`/`)
 
 Übersichtsseite mit:
-- **Alarm-Status**: Aktiver Rauchmelder-Alarm mit Buttons zum Testen und Löschen
+- **Alarm-Status**: Aktiver Rauchmelder- und Sicherheitsalarm
 - **Systeminfo**: HmIP-Verbindungsstatus, Letzter Snapshot, Duty-Cycle
 - **Heizungsübersicht**: Ist- und Solltemperaturen aller Heizgruppen
 - **Wetter**: Außentemperatur, Helligkeit, Windrichtung (aus HmIP-Wettersensor)
 
-#### Alarm-Buttons
-
-| Button | Funktion |
-|---|---|
-| 🔔 Rauchmelder testen | 5s Vollalarm (optisch + akustisch), stoppt automatisch |
-| 🔕 Alarm löschen | Setzt alle Sirenen sofort auf NO_ALARM |
-
-Beide Buttons zeigen einen Bestätigungsdialog vor der Ausführung.
+Die Sirenensteuerung erfolgt über den API-Key-geschützten Endpunkt
+`POST /hmipAlarm`. Damit kann beispielsweise Loxone die in der HCU konfigurierte
+`ALARM_SWITCHING`-Gruppe auslösen. Das Dashboard selbst zeigt den Status, bietet
+aber keine Sirenen-Schaltflächen.
 
 ---
 

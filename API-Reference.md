@@ -33,12 +33,12 @@ Content-Type: application/json
 
 {
   "device": "DEVICE_ID",
-  "dimLevel": 0.7,
+  "dimLevel": 70,
   "channelIndex": 1
 }
 ```
 
-`dimLevel` is typically `0.0` to `1.0`.
+`dimLevel` is a percentage from `0` to `100`.
 
 ### RGB Light
 
@@ -60,13 +60,14 @@ POST /hmipThermostat
 Content-Type: application/json
 
 {
-  "device": "DEVICE_ID",
-  "temperature": 22.5,
-  "channelIndex": 1
+  "group": "HEATING_GROUP_ID",
+  "temperature": 22.5
 }
 ```
 
-Valid temperature range: `4.5` to `30.5` C.
+The Connect API controls the heating group rather than an individual
+thermostat. The HCU validates the value against the group's configured minimum
+and maximum temperatures.
 
 ### Alarm Siren
 
@@ -75,12 +76,14 @@ POST /hmipAlarm
 Content-Type: application/json
 
 {
-  "mode": "both",
-  "signal": "FULL_ALARM"
+  "on": true
 }
 ```
 
-`mode`: `optical`, `acoustic`, `both`, or `off`.
+Use `{"on": false}` to stop the siren. The bridge automatically finds the
+HCU's `ALARM_SWITCHING` group, or accepts an explicit `group` ID. It calls the
+documented `/hmip/group/switching/setState` path. Acoustic/optical pattern and
+duration are configured in the HCU group.
 
 ### Irrigation
 
@@ -108,12 +111,10 @@ Reads the current device state from the local snapshot.
 ### Relay Control
 
 ```http
-POST /shellySwitch
+POST /shelly/<ip>/relay/<channel>
 Content-Type: application/json
 
 {
-  "ip": "192.168.1.142",
-  "channel": 0,
   "on": true
 }
 ```
@@ -126,22 +127,14 @@ GET /shelly/<ip>/webui/
 
 Opens the proxied original Shelly web interface.
 
-## Web-only Actions
-
-The smoke-detector test and clear actions are intended for the authenticated web interface and use CSRF protection:
-
-```http
-POST /alarm/test-smoke
-POST /alarm/clear-smoke
-```
-
 ## Health Check
 
 ```http
 GET /healthz
 ```
 
-Returns a JSON health response for monitoring and container checks.
+Returns HTTP `200` while healthy and `503` while degraded, including WebSocket,
+snapshot, adapter, reconnect, and pending-request status.
 
 ---
 

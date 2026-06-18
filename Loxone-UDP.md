@@ -149,6 +149,29 @@ Die Bridge konvertiert RGB → HSV intern.
 | Body EIN | `{"device":"<ID>","rgb":"R=<vR>,G=<vG>,B=<vB>","channelIndex":1}` |
 | Body AUS | `{"device":"<ID>","rgb":"R=0,G=0,B=0","channelIndex":1}` |
 
-`<vR>`, `<vG>`, `<vB>` = RGB-Ausgänge des Lichtsteuerungsbausteins (0–255).
+`<vR>`, `<vG>`, `<vB>` = RGB-Prozentwerte (0–100).
+
+### Heizgruppe
+
+| Feld | Wert |
+|---|---|
+| Befehl | `/hmipThermostat` |
+| Body | `{"group":"<HEATING_GROUP_ID>","temperature":<v>}` |
+
+Die HCU validiert `<v>` gegen die Minimal- und Maximaltemperatur der Gruppe.
+
+### Einbruchssirene
+
+| Feld | Wert |
+|---|---|
+| Befehl EIN | `/hmipAlarm` |
+| Body EIN | `{"on":true}` |
+| Befehl AUS | `/hmipAlarm` |
+| Body AUS | `{"on":false}` |
+
+Die Bridge ermittelt die HCU-Gruppe vom Typ `ALARM_SWITCHING` automatisch. Bei
+mehreren passenden Gruppen kann die ID mit
+`{"group":"<ALARM_SWITCHING_GROUP_ID>","on":true}` angegeben werden. Signalart
+und Laufzeit werden in der HCU konfiguriert.
 
 Die Geräte-ID und den Channel-Index findet man in der Weboberfläche unter `/devices/<id>`.

@@ -16,7 +16,7 @@
 
 ## Features
 
-- **Homematic IP**: Echtzeit-Gerätestatus via WebSocket, Delta-Merge in lokalem Snapshot
+- **Homematic IP**: Echtzeit-Gerätestatus via WebSocket, spezifikationsgerechte Aktualisierung des lokalen Snapshots
 - **Steuerung per HTTP-API**: Schalten, Dimmen, Farbe, Rollläden, Thermostate, Alarmsirenen, Bewässerung
 - **Shelly-Integration**: Automatischer Netzwerk-Scan (Gen1 + Gen2), Relay-Steuerung, Web-UI-Proxy mit Auto-Login
 - **Loxone UDP Push**: Gerätezustände werden bei jedem HmIP-Event als UDP-Pakete an den Loxone Miniserver übertragen

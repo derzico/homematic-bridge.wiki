@@ -2,7 +2,8 @@
 
 [Deutsch](Homematic-IP) | [English](Homematic-IP-en)
 
-Die Bridge verbindet sich über einen persistenten WebSocket mit der Homematic IP Cloud Control Unit (CCU / HCU) und empfängt Echtzeit-Events.
+Die Bridge verbindet sich über einen persistenten WebSocket mit der Homematic
+IP Home Control Unit (HCU) und empfängt Echtzeit-Events.
 
 ## Verbindung
 
@@ -10,10 +11,15 @@ Die Bridge verbindet sich über einen persistenten WebSocket mit der Homematic I
 |---|---|
 | Protokoll | WSS (WebSocket Secure) |
 | Port | 9001 |
-| SSL | Eigenes Zertifikat (`config/hcu.crt`) |
+| SSL | Selbstsigniertes HCU-Zertifikat; optional eigener CA-Pfad |
 | Auth | `authtoken` + `plugin-id` im Header |
+| Events | `hmip-system-events: true` im Header |
 
-Die Verbindung wird bei Abbruch automatisch neu aufgebaut (Reconnect mit Backoff). Beim Start wird einmalig ein vollständiger Systemsnapshot abgerufen (`getSystemState`). Danach werden nur noch Delta-Events verarbeitet und in `data/system_state.json` gemergt.
+Die Verbindung wird bei Abbruch automatisch neu aufgebaut (Reconnect mit
+Backoff). Beim Start wird einmalig ein vollständiger Systemsnapshot abgerufen
+(`/hmip/home/getSystemState`). Danach ersetzen die vollständigen Changed-Objekte
+aus HCU-Events die jeweiligen Cache-Einträge; Added-/Removed-Events für Geräte,
+Gruppen und Clients sowie `HOME_CHANGED` werden ebenfalls verarbeitet.
 
 ## Unterstützte Gerätetypen
 
@@ -31,16 +37,10 @@ Die Verbindung wird bei Abbruch automatisch neu aufgebaut (Reconnect mit Backoff
 
 ## Alarmsirenen
 
-Rauchmelder mit `ALARM_SIREN_CHANNEL` (i.d.R. Kanal 2) können als Sirene angesteuert werden.
-
-**Signalwerte** (optisch & akustisch):
-
-| Signal | Bedeutung |
-|---|---|
-| `FULL_ALARM` | Vollalarm |
-| `INTRUSION_ALARM` | Einbruch |
-| `PRE_ALARM` | Voralarm |
-| `NO_ALARM` | Aus |
+Die HCU fasst Sirenenkanäle in einer Gruppe vom Typ `ALARM_SWITCHING`
+zusammen. Die Bridge schaltet diese Gruppe über den dokumentierten
+Connect-API-Pfad `/hmip/group/switching/setState`. Direkte, undokumentierte
+Device-Kommandos werden nicht verwendet.
 
 ### API-Steuerung
 
@@ -50,18 +50,14 @@ X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "mode": "both",
-  "signal": "FULL_ALARM"
+  "on": true
 }
 ```
 
-`mode`: `optical`, `acoustic`, `both`, `off` — `device` + `channelIndex` optional (sonst alle Sirenen).
-
-### Rauchmelder-Test (Web-UI)
-
-Im Dashboard gibt es zwei Buttons:
-- **Rauchmelder testen**: 5 Sekunden Vollalarm, stoppt automatisch
-- **Alarm löschen**: Setzt alle Sirenen auf `NO_ALARM`
+Mit `{"on": false}` wird die Gruppe ausgeschaltet. Die Gruppen-ID wird aus dem
+Snapshot ermittelt oder optional als `group` übergeben. Signalart und Laufzeit
+werden in der HCU-Gruppenkonfiguration festgelegt. Dadurch eignet sich der
+Endpunkt auch als Einbruchssirenen-Trigger für Loxone.
 
 ## Heizungsthermostate
 
@@ -71,13 +67,13 @@ X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "device": "DEVICE_ID",
-  "temperature": 22.5,
-  "channelIndex": 1
+  "group": "HEATING_GROUP_ID",
+  "temperature": 22.5
 }
 ```
 
-Temperaturbereich: **4,5 – 30,5 °C**
+Die Solltemperatur wird gemäß Connect API auf der Heizgruppe gesetzt. Die HCU
+prüft den Wert gegen die gruppenspezifischen Minimal- und Maximalwerte.
 
 ## RGB-Lichter
 

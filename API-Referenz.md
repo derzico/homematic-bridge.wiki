@@ -27,14 +27,6 @@ Content-Type: application/json
 }
 ```
 
-**GET-Variante** (z. B. für einfache URL-Aufrufe aus Loxone):
-
-```
-GET /hmipSwitch?device=3014F711A0001234AB5678&on=true&channelIndex=1
-```
-
----
-
 ## HmIP – Dimmen
 
 ```http
@@ -65,7 +57,7 @@ Content-Type: application/json
 }
 ```
 
-Format: `R=<0-255>,G=<0-255>,B=<0-255>` (Loxone-kompatibel, `%`-Zeichen optional).  
+Format: `R=<0-100>,G=<0-100>,B=<0-100>` (Prozentwerte; `%`-Zeichen optional).
 `R=0,G=0,B=0` schaltet das Licht aus.
 
 > Das Gerät schaltet sich automatisch ein – kein separater Switch-Aufruf nötig.
@@ -79,13 +71,14 @@ POST /hmipThermostat
 Content-Type: application/json
 
 {
-  "device": "3014F711A0001234AB5678",
-  "temperature": 22.5,
-  "channelIndex": 1
+  "group": "67fa2cda-670f-401b-ab53-595c3b747720",
+  "temperature": 22.5
 }
 ```
 
-Bereich: **4,5 – 30,5 °C**
+Die Connect API setzt Solltemperaturen auf einer Heizgruppe, nicht direkt auf
+einem Thermostat. Die HCU prüft den Wert gegen `minTemperature` und
+`maxTemperature` der Gruppe.
 
 ---
 
@@ -96,17 +89,20 @@ POST /hmipAlarm
 Content-Type: application/json
 
 {
-  "mode": "both",
-  "signal": "FULL_ALARM"
+  "on": true
 }
 ```
 
-| Feld | Werte | Beschreibung |
+| Feld | Typ | Beschreibung |
 |---|---|---|
-| `mode` | `optical`, `acoustic`, `both`, `off` | Signalart |
-| `signal` | `FULL_ALARM`, `INTRUSION_ALARM`, `PRE_ALARM`, `NO_ALARM` | Signaltyp |
-| `device` | string | Optional – ohne Angabe alle Sirenen |
-| `channelIndex` | int | Optional, Standard: 2 |
+| `on` | boolean | `true` aktiviert, `false` stoppt die Sirenengruppe |
+| `group` | string | Optional: ID der `ALARM_SWITCHING`-Gruppe; wird sonst automatisch ermittelt |
+
+Die Bridge verwendet den offiziellen Connect-API-Pfad
+`/hmip/group/switching/setState`. Akustisches/optisches Muster und Laufzeit
+werden in der HCU-Gruppenkonfiguration festgelegt. Aus Kompatibilitätsgründen
+werden auch `mode: "on"`/`"off"` sowie die früheren Einschaltwerte
+`optical`, `acoustic` und `both` akzeptiert; sie wählen jedoch keine Signalart.
 
 ---
 
@@ -176,30 +172,28 @@ GET /healthz
 
 ---
 
-## Alarm-Steuerung (Web-Auth)
-
-Diese Endpunkte erfordern einen eingeloggten Browser-Session (kein API-Key):
-
-```http
-POST /alarm/test-smoke   # 5s Vollalarm auf allen Sirenen
-POST /alarm/clear-smoke  # Alle Sirenen auf NO_ALARM
-```
-
----
-
 ## Antwortformat
 
-```json
-{ "success": true }
-```
-
-Bei Fehler:
+Erfolgreiche HmIP-Steuerbefehle liefern einen beschreibenden Status und die
+zugehörige Request-ID, zum Beispiel:
 
 ```json
-{ "success": false, "error": "Fehlerbeschreibung" }
+{
+  "status": "3014F711A0001234AB5678: ON",
+  "request_id": "5f6db02d-8637-44c6-89ea-54090ef52eed"
+}
 ```
 
-HTTP-Statuscodes: `200` (OK), `400` (ungültige Parameter), `502` (Gerät nicht erreichbar), `401` (fehlender API-Key).
+Shelly-Endpunkte liefern stattdessen unter anderem das Feld `success`. Bei
+Fehlern enthält die Antwort ein `error`-Feld:
+
+```json
+{ "error": "Fehlerbeschreibung" }
+```
+
+HTTP-Statuscodes: `200` (OK), `400` (ungültige Parameter), `401` (fehlender
+API-Key), `404` (Ziel nicht gefunden), `502` (HCU lehnt ab), `503`
+(WebSocket getrennt) und `504` (HCU-Timeout).
 
 ---
 

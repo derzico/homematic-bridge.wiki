@@ -116,6 +116,26 @@ RGB example:
 {"device":"<ID>","rgb":"R=<vR>,G=<vG>,B=<vB>","channelIndex":1}
 ```
 
+`<vR>`, `<vG>`, and `<vB>` are percentage values from 0 to 100.
+
+Heating group example:
+
+```json
+{"group":"<HEATING_GROUP_ID>","temperature":<v>}
+```
+
+Burglary siren on/off:
+
+```json
+{"on":true}
+{"on":false}
+```
+
+Send these bodies to `/hmipAlarm`. The bridge automatically resolves the HCU's
+`ALARM_SWITCHING` group. If needed, pass an explicit group ID with
+`{"group":"<ALARM_SWITCHING_GROUP_ID>","on":true}`. Signal pattern and duration
+are configured in the HCU.
+
 Device ID and channel index are shown in the web interface under `/devices/<id>`.
 
 ---

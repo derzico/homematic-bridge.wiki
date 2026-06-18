@@ -30,16 +30,17 @@ shelly:
 ## Relay Control
 
 ```http
-POST /shellySwitch
+POST /shelly/192.168.1.142/relay/0
 X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "ip": "192.168.1.142",
-  "channel": 0,
   "on": true
 }
 ```
+
+The URL schema is `POST /shelly/<ip>/relay/<channel>`. The device must have
+been discovered by the Shelly scan and be present in the cache.
 
 The web UI also exposes direct on/off buttons on the Shelly page.
 

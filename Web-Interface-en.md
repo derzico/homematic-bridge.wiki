@@ -16,19 +16,14 @@ It requires a login with username and password. The password can be set from the
 
 Overview page with:
 
-- Alarm status and smoke-detector actions
+- Smoke-detector and security alarm status
 - System information such as HmIP connection status and last snapshot
 - Heating overview with current and target temperatures
 - Weather values from HmIP weather sensors, if available
 
-Smoke-detector buttons:
-
-| Button | Action |
-|---|---|
-| Test smoke detectors | 5-second full alarm, stops automatically |
-| Clear alarm | Sets all sirens to `NO_ALARM` |
-
-Both actions show a confirmation dialog before execution.
+Siren control is available through the API-key-protected `POST /hmipAlarm`
+endpoint, for example for a Loxone trigger. The dashboard displays alarm status
+but does not expose siren control buttons.
 
 ### Devices (`/devices`)
 

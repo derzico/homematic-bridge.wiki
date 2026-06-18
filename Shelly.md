@@ -30,16 +30,17 @@ shelly:
 ## Relay-Steuerung per API
 
 ```http
-POST /shellySwitch
+POST /shelly/192.168.2.142/relay/0
 X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "ip": "192.168.2.142",
-  "channel": 0,
   "on": true
 }
 ```
+
+Das URL-Schema lautet `POST /shelly/<ip>/relay/<channel>`. Das Gerät muss
+zuvor vom Shelly-Scan erkannt und im Cache vorhanden sein.
 
 ## Web-UI-Proxy
 

@@ -2,7 +2,8 @@
 
 [Deutsch](Homematic-IP) | [English](Homematic-IP-en)
 
-The bridge connects to the Homematic IP Cloud Control Unit (CCU/HCU) through a persistent secure WebSocket and receives real-time events.
+The bridge connects to the Homematic IP Home Control Unit (HCU) through a
+persistent secure WebSocket and receives real-time events.
 
 ## Connection
 
@@ -12,8 +13,12 @@ The bridge connects to the Homematic IP Cloud Control Unit (CCU/HCU) through a p
 | Port | 9001 |
 | SSL | Custom certificate via `config/hcu.crt` if configured |
 | Auth | `authtoken` and `plugin-id` headers |
+| Events | `hmip-system-events: true` header |
 
-If the connection drops, the bridge reconnects automatically with backoff. On startup it requests a full system snapshot with `getSystemState`; after that, delta events are merged into `data/system_state.json`.
+If the connection drops, the bridge reconnects automatically with backoff. On
+startup it requests a full system snapshot with `/hmip/home/getSystemState`.
+Complete changed objects from HCU events replace their cache entries; added and
+removed devices, groups and clients as well as `HOME_CHANGED` are also handled.
 
 ## Supported Device Types
 
@@ -31,14 +36,9 @@ If the connection drops, the bridge reconnects automatically with backoff. On st
 
 ## Alarm Sirens
 
-Smoke detectors with `ALARM_SIREN_CHANNEL` can be controlled as sirens.
-
-| Signal | Meaning |
-|---|---|
-| `FULL_ALARM` | Full alarm |
-| `INTRUSION_ALARM` | Intrusion alarm |
-| `PRE_ALARM` | Pre-alarm |
-| `NO_ALARM` | Off |
+The HCU combines siren channels in an `ALARM_SWITCHING` group. The bridge
+controls that group through the documented
+`/hmip/group/switching/setState` Connect API path.
 
 ```http
 POST /hmipAlarm
@@ -46,12 +46,14 @@ X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "mode": "both",
-  "signal": "FULL_ALARM"
+  "on": true
 }
 ```
 
-`mode` can be `optical`, `acoustic`, `both`, or `off`. `device` and `channelIndex` are optional; if omitted, all sirens are targeted.
+Use `{"on": false}` to stop it. The bridge resolves the group ID from the
+snapshot, or accepts an explicit `group`. Signal pattern and duration are
+defined by the HCU group configuration, making this endpoint suitable for a
+Loxone burglary-alarm trigger.
 
 ## Thermostats
 
@@ -61,13 +63,13 @@ X-API-Key: <key>
 Content-Type: application/json
 
 {
-  "device": "DEVICE_ID",
-  "temperature": 22.5,
-  "channelIndex": 1
+  "group": "HEATING_GROUP_ID",
+  "temperature": 22.5
 }
 ```
 
-Valid temperature range: `4.5` to `30.5` C.
+The Connect API controls a heating group. The HCU validates the value against
+that group's configured minimum and maximum temperatures.
 
 ## RGB Lights
 
