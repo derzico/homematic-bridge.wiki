@@ -11,6 +11,7 @@
 - [API-Referenz](API-Referenz)
 - [Web-Interface](Web-Interface)
 - [Version 1.19](Version-1.19)
+- [Sicherungen](Backups)
 
 ## English
 
@@ -23,3 +24,4 @@
 - [API Reference](API-Reference)
 - [Web Interface](Web-Interface-en)
 - [Version 1.19](Version-1.19-en)
+- [Backups](Backups-en)

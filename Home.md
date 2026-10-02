@@ -21,3 +21,4 @@ Python-Bridge für Homematic IP HCU (WSS :9001), Shelly und Loxone. Flask/Waitre
 - [API-Referenz](API-Referenz)
 - [Web-Interface](Web-Interface)
 - [Version 1.19](Version-1.19)
+- [Geschützte Sicherungen](Backups)

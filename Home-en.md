@@ -21,3 +21,4 @@ Python 3.11+ bridge connecting Homematic IP HCU (WSS :9001), Shelly and Loxone. 
 - [API reference](API-Reference)
 - [Web interface](Web-Interface-en)
 - [Version 1.19](Version-1.19-en)
+- [Protected backups](Backups-en)
