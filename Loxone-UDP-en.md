@@ -1,143 +1,33 @@
-# Loxone UDP Push
+# Loxone UDP
 
 [Deutsch](Loxone-UDP) | [English](Loxone-UDP-en)
-
-For every HmIP event received via WebSocket, the bridge sends affected channel values as UDP packets to the Loxone Miniserver.
-
-## Configuration
 
 ```yaml
 loxone:
   miniserver_ip: 192.168.1.100
   udp_port: 7777
+  resync_interval_seconds: 300
 ```
 
-If the `loxone` block is missing or `miniserver_ip` is empty, UDP push is disabled.
+`miniserver_ip` and `udp_port` are the supported keys, not `host`/`port`. An empty address disables forwarding. A zero resync interval disables periodic full sync only.
 
-## Packet Format
-
-Each state value is sent as one line:
+Device, group and home events are forwarded. A full snapshot is sent after initialization on every connection, periodically, and on `POST /api/loxone/resync` with API key. The dashboard uses a session/CSRF-protected button. Resync transmits cached state, not device commands; UDP cannot acknowledge delivery.
 
 ```text
-hmip_<DEVICE_ID>_ch<CHANNEL_INDEX>_<FIELD_NAME>@<VALUE>\r\n
+hmip_<DEVICE_ID>_ch<N>_<field>@<value>\r\n
+hmip_<DEVICE_ID>_available@1\r\n
+hmip_group_<GROUP_ID>_<field>@<value>\r\n
+hmip_home_<field>@<value>\r\n
+hmip_home_security_<field>@<value>\r\n
+hmip_home_weather_<field>@<value>\r\n
+hmip_home_security_zone_<ZONE>_groupId@<GROUP_ID>\r\n
+shelly_<SOURCE_ID>_ch<N>_power_w@<watts>\r\n
+shelly_<SOURCE_ID>_ch<N>_import_kwh@<counter>\r\n
+shelly_<SOURCE_ID>_ch<N>_export_kwh@<counter>\r\n
 ```
 
-Examples:
+Several complete lines may share one bounded UDP datagram. Booleans use 0/1; finite numeric values preserve API units (e.g. dimLevel/shutterLevel 0–1, temperatures °C). Strings use allowlists and safe formatting. Missing values are omitted, not fabricated as zero. Source IDs are stable local Shelly identifiers including meter index; read them from `/api/energy`.
 
-```text
-hmip_3014F711A0001234AB5678_ch1_on@1\r\n
-hmip_3014F711A0001234AB5678_ch1_currentTemperature@21.5\r\n
-hmip_3014F711A0001234AB5678_ch1_windowState@OPEN\r\n
-```
+Arming comes from `hmip_group_<SECURITY_ZONE_ID>_active`. The home security `active` flag only means the solution is enabled. Removed devices/groups set availability to 0; gate retained channel values with availability. Field allowlists are in `app/loxone_udp.py`.
 
-In Loxone Config, create a UDP input and extract values with a text parser.
-
-## Field Types
-
-Boolean fields are sent as `0` or `1`.
-
-| Field | Meaning |
-|---|---|
-| `on` | Switch state |
-| `motionDetected` | Motion detected |
-| `presenceDetected` | Presence detected |
-| `windowOpen` | Window open |
-| `lowBat` | Low battery |
-| `unreach` | Not reachable |
-| `dutyCycle` | Duty-cycle warning |
-| `sabotage` | Sabotage |
-| `smokeDetectorActive` | Smoke detector active |
-
-Numeric fields are sent as decimal numbers.
-
-| Field | Meaning |
-|---|---|
-| `currentTemperature` | Current temperature in C |
-| `setPointTemperature` | Target temperature in C |
-| `humidity` | Humidity in percent |
-| `valvePosition` | Valve opening, `0.0` to `1.0` |
-| `dimLevel` | Brightness, `0.0` to `1.0` |
-| `level` | Shutter/blind position, `0.0` to `1.0` |
-| `rssiDeviceValue` | RSSI signal value |
-
-String fields are sent as text.
-
-| Field | Meaning |
-|---|---|
-| `smokeDetectorAlarmType` | Smoke detector alarm type |
-| `windowState` | Window state such as `OPEN` or `CLOSED` |
-| `alarmSignalType` | Alarm signal type |
-| `opticalAlarmSignal` | Optical alarm signal |
-| `acousticAlarmSignal` | Acoustic alarm signal |
-
-## Loxone Config Example
-
-Create a UDP input:
-
-| Field | Value |
-|---|---|
-| Port | `7777` |
-| Protocol | UDP |
-
-For each value, create a virtual input with a text parser:
-
-```text
-Start delimiter: hmip_<DEVICE_ID>_ch1_currentTemperature@
-End delimiter:   \r
-```
-
-For a window contact:
-
-```text
-Start delimiter: hmip_<DEVICE_ID>_ch1_windowOpen@
-End delimiter:   \r
-```
-
-`1` means open, `0` means closed.
-
-## Loxone to HmIP via HTTP
-
-Loxone can also control the bridge through virtual HTTP outputs. Configure:
-
-| Field | Value |
-|---|---|
-| Address | `http://<bridge-ip>:8080` |
-| Header | `X-API-Key: <key>` and `Content-Type: application/json` |
-
-Switch example:
-
-```json
-{"device":"<ID>","on":true,"channelIndex":1}
-```
-
-RGB example:
-
-```json
-{"device":"<ID>","rgb":"R=<vR>,G=<vG>,B=<vB>","channelIndex":1}
-```
-
-`<vR>`, `<vG>`, and `<vB>` are percentage values from 0 to 100.
-
-Heating group example:
-
-```json
-{"group":"<HEATING_GROUP_ID>","temperature":<v>}
-```
-
-Burglary siren on/off:
-
-```json
-{"on":true}
-{"on":false}
-```
-
-Send these bodies to `/hmipAlarm`. The bridge automatically resolves the HCU's
-`ALARM_SWITCHING` group. If needed, pass an explicit group ID with
-`{"group":"<ALARM_SWITCHING_GROUP_ID>","on":true}`. Signal pattern and duration
-are configured in the HCU.
-
-Device ID and channel index are shown in the web interface under `/devices/<id>`.
-
----
-
-*[Shelly](Shelly-en) | [API Reference](API-Reference) | [Web Interface](Web-Interface-en) | [Home](Home-en)*
+In Loxone configure a UDP input on the selected port and extract the full variable prefix up to `@`, terminating at CR. HTTP control uses a virtual HTTP output with POST JSON and `X-API-Key`; see [API reference](API-Reference). Legacy `/hmipRGB` takes R/G/B percentages 0–100, not 0–255.

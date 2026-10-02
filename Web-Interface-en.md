@@ -1,87 +1,21 @@
-# Web Interface
+# Web interface
 
 [Deutsch](Web-Interface) | [English](Web-Interface-en)
 
-The web interface is available at:
+Open http://<bridge-host>:8080. Login uses the configured password hash; without one it falls back to the API key. There is no required username. Set a dedicated password using `python app/set_password.py`. Flask uses signed cookie sessions, not server-side session storage. Browser mutations require a CSRF token.
 
-```text
-http://<bridge-ip>:8080
-```
+| Page | Purpose |
+| --- | --- |
+| `/` | Actual status, weather/heating, manual Loxone full sync |
+| `/devices/html` | Device overview |
+| `/devices/<id>` | Channels and raw values |
+| `/devices/status` | Battery/reachability warnings |
+| `/heating` | Group temperature, MANUAL/AUTOMATIC, boost |
+| `/controls` | Configured shutters/lights and eligible light groups |
+| `/security` | Read-only zone arming, alarm and sensor states |
+| `/energy` | Explicit opt-in and local meter history |
+| `/diagnostics` | Authenticated, secret-free JSON |
+| `/shelly` | Scan, relay control, delete/rebuild cache, separate device Web UI |
+| `/config` | Validated config editor |
 
-It requires a login with username and password. The password can be set from the command line.
-
-## Pages
-
-### Dashboard (`/`)
-
-Overview page with:
-
-- Smoke-detector and security alarm status
-- System information such as HmIP connection status and last snapshot
-- Heating overview with current and target temperatures
-- Weather values from HmIP weather sensors, if available
-
-Siren control is available through the API-key-protected `POST /hmipAlarm`
-endpoint, for example for a Loxone trigger. The dashboard displays alarm status
-but does not expose siren control buttons.
-
-### Devices (`/devices`)
-
-Lists all HmIP devices grouped by room. Each device shows type, channel count, and reachability. Clicking a device opens the detail page.
-
-### Device Detail (`/devices/<id>`)
-
-Shows all channels for one device:
-
-- Channel type and index
-- Channel values
-- Raw JSON data for debugging
-
-### Device Status (`/devices/status`)
-
-Status overview with warnings for:
-
-- Low battery
-- Not reachable
-- Weak RSSI
-- Duty-cycle warning
-
-### Heating (`/heating`)
-
-Shows heating groups with current temperature, target temperature, valve position, and thermostat status.
-
-### Shelly (`/shelly`)
-
-Lists discovered Shelly devices with:
-
-- Name, IP, model, generation
-- Online/offline status and RSSI
-- Relay state and direct control buttons
-- Link to the proxied Shelly Web UI
-
-### Configuration (`/config`)
-
-Browser-based editor for `config/config.yaml`:
-
-- Edit directly in the browser
-- Validate before saving
-- Some changes may require a restart
-
-Sensitive values such as passwords are visible in the editor, so access should be limited to trusted users.
-
-## Login
-
-Default password behavior: the generated API key from `data/api_key.txt` can be used until a dedicated web password is configured.
-
-Set a custom password:
-
-```bash
-docker compose exec homematic-bridge python app/set_password.py
-docker compose restart
-```
-
-The Flask session secret is stored in `data/secret_key.bin` and should be persisted with the Docker volume.
-
----
-
-*[API Reference](API-Reference) | [Home](Home-en) | [Installation](Installation-and-Docker) | [Configuration](Configuration)*
+HCU commands wait for acknowledgement; the physical device result is not independently verified. Unknown values are not treated as safe/disarmed. No automatic smoke-alarm acknowledgement and no dashboard siren buttons. Configuration edits apply at runtime; HCU connection changes cause a controlled reconnect. The editor contains credentials and must remain protected.

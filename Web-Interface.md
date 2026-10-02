@@ -2,110 +2,20 @@
 
 [Deutsch](Web-Interface) | [English](Web-Interface-en)
 
-Das Web-Interface ist unter `http://<bridge-ip>:8080` erreichbar. Es erfordert einen Login (Benutzername + Passwort), das über die Web-Oberfläche oder per Befehl gesetzt wird.
+Aufruf: http://<bridge-host>:8080. Anmeldung mit konfiguriertem Passwort-Hash; ohne Hash dient der API-Key als Passwort. Ein Benutzername ist nicht erforderlich. Eigenes Passwort: `python app/set_password.py`. Flask verwendet signierte Cookie-Sessions, keine serverseitige Session-Datenbank. Änderungen über den Browser benötigen ein CSRF-Token.
 
-## Seiten
+| Seite | Inhalt |
+| --- | --- |
+| `/` | Tatsächlicher Status, Wetter/Heizung, manueller Loxone-Vollsync |
+| `/devices/html` | Geräteübersicht |
+| `/devices/<id>` | Kanäle und Rohwerte |
+| `/devices/status` | Batterie-/Erreichbarkeitswarnungen |
+| `/heating` | Gruppen-Sollwert, MANUAL/AUTOMATIC, Boost |
+| `/controls` | Konfigurierte Rollläden/Lichter und passende Lichtgruppen |
+| `/security` | Zonen-Scharfschaltung, Alarm und Sensoren nur lesend |
+| `/energy` | Explizites Opt-in und lokale Zählerhistorie |
+| `/diagnostics` | Geschützte, geheimnisfreie JSON-Diagnose |
+| `/shelly` | Scan, Relais, Cache löschen/neu einlesen, separate Geräte-WebUI |
+| `/config` | Validierter Config-Editor |
 
-### Dashboard (`/`)
-
-Übersichtsseite mit:
-- **Alarm-Status**: Aktiver Rauchmelder- und Sicherheitsalarm
-- **Systeminfo**: HmIP-Verbindungsstatus, Letzter Snapshot, Duty-Cycle
-- **Heizungsübersicht**: Ist- und Solltemperaturen aller Heizgruppen
-- **Wetter**: Außentemperatur, Helligkeit, Windrichtung (aus HmIP-Wettersensor)
-
-Die Sirenensteuerung erfolgt über den API-Key-geschützten Endpunkt
-`POST /hmipAlarm`. Damit kann beispielsweise Loxone die in der HCU konfigurierte
-`ALARM_SWITCHING`-Gruppe auslösen. Das Dashboard selbst zeigt den Status, bietet
-aber keine Sirenen-Schaltflächen.
-
----
-
-### Geräteübersicht (`/devices`)
-
-Listet alle HmIP-Geräte gegliedert nach Räumen. Pro Gerät werden Typ, Kanalanzahl und Erreichbarkeit angezeigt. Klick auf ein Gerät öffnet die Detailseite.
-
----
-
-### Gerätedetail (`/devices/<id>`)
-
-Zeigt alle Kanäle eines Geräts mit:
-- Kanaltyp und Index
-- Alle Kanalwerte (aufgeklappt/zugeklappt)
-- Rohdaten als JSON (für Debugging)
-
----
-
-### Gerätestatus (`/devices/status`)
-
-Übersicht aller Geräte mit Warnungen:
-- 🔋 Schwache Batterie (`lowBat`)
-- 📡 Nicht erreichbar (`unreach`)
-- 📶 Schwaches RSSI-Signal
-- ⚠️ Duty-Cycle-Warnung
-
----
-
-### Heizung (`/heating`)
-
-Zeigt alle Heizgruppen mit:
-- Ist-Temperatur und Solltemperatur
-- Ventilöffnung
-- Status der Thermostate in der Gruppe
-
----
-
-### Shelly (`/shelly`)
-
-Übersicht aller erkannten Shelly-Geräte:
-- Name, IP, Modell, Generation
-- Online/Offline-Status mit RSSI
-- Relay-Zustand (Ein/Aus) mit direkten Steuertasten
-- Link zur Shelly-Web-Oberfläche (über integrierten Proxy)
-
----
-
-### Konfigurationseditor (`/config`)
-
-Web-basierter Editor für `config.yaml`:
-- Direktes Bearbeiten im Browser
-- Validierung vor dem Speichern
-- Neustart erforderlich nach Änderungen
-
-> **Hinweis:** Sensitive Daten wie Passwörter sind im Editor sichtbar. Zugriff nur für eingeloggte Benutzer.
-
----
-
-## Login
-
-Die Authentifizierung nutzt Server-seitige Sessions (Cookie).
-
-**Standard-Passwort:** API-Key aus `data/api_key.txt` (wird beim ersten Start automatisch generiert).
-
-**Eigenes Passwort setzen:**
-
-```bash
-# Mit Docker (empfohlen):
-docker compose exec homematic-bridge python app/set_password.py
-
-# Ohne Docker:
-python app/set_password.py
-```
-
-Das Skript fragt interaktiv nach dem neuen Passwort und speichert den Hash in `config/internal_config.yaml`. Danach Bridge neu starten:
-
-```bash
-docker compose restart
-```
-
-> Der Secret Key für Sessions liegt in `data/secret_key.bin` (auto-generiert, per Volume persistent). Sessions bleiben nach einem Neustart gültig.
-
----
-
-## Navigation
-
-Die Navigationsleiste oben verlinkt alle Seiten. Die aktive Seite ist hervorgehoben. Das Interface verwendet ein dunkles Theme.
-
----
-
-*[← API-Referenz](API-Referenz) | [← Home](Home) | [Installation →](Installation-und-Docker) | [Konfiguration →](Konfiguration)*
+HCU-Befehle warten auf Bestätigung; die physische Wirkung wird nicht unabhängig nachgemessen. Unbekannt bedeutet nicht sicher/unscharf. Keine automatische Rauchalarmquittierung und keine Sirenenknöpfe im Dashboard. Config-Änderungen werden zur Laufzeit übernommen; HCU-Verbindungsänderungen führen zum kontrollierten Reconnect. Der Editor enthält Zugangsdaten und muss geschützt bleiben.

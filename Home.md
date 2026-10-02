@@ -1,63 +1,23 @@
-# Homematic Bridge
+# Homematic Bridge – 1.19.0
 
 [Deutsch](Home) | [English](Home-en)
 
-**homematic-bridge** ist eine Python-Bridge zwischen Homematic IP (HmIP) und externen Systemen wie Shelly und Loxone. Sie stellt eine Web-Oberfläche sowie eine HTTP-API zur Steuerung von Geräten bereit.
+Python-Bridge für Homematic IP HCU (WSS :9001), Shelly und Loxone. Flask/Waitress stellt HTTP-API und Web-Oberfläche auf :8080 bereit. Standardinstallation mit Docker Compose.
 
-## Übersicht
+- Snapshotvalidierte Rollladen-/Licht-/Heizsteuerung mit korrelierter HCU-Bestätigung.
+- Geräte-, Home- und Gruppenereignisse sowie initialer/periodischer/manueller Loxone-Vollzustand.
+- Shelly-Erkennung, Relaissteuerung und Geräte löschen/vollständig neu einlesen.
+- Sicherheitsstatus nur lesend: Scharfschaltung getrennt von aktiven Alarmen.
+- Optionale lokale Shelly-Energiehistorie, ohne Cloud oder Geräteumkonfiguration.
+- API-Key, Browser-Session/CSRF und geheimnisfreie Diagnose.
 
-| Komponente | Details |
-|---|---|
-| Sprache | Python 3.11 |
-| HTTP-Server | Flask + waitress, Port **8080** |
-| HmIP-Verbindung | WebSocket (WSS), Port **9001** |
-| Deployment | Docker |
-| Lizenz | Apache-2.0 |
+## Dokumentation
 
-## Features
-
-- **Homematic IP**: Echtzeit-Gerätestatus via WebSocket, spezifikationsgerechte Aktualisierung des lokalen Snapshots
-- **Steuerung per HTTP-API**: Schalten, Dimmen, Farbe, Rollläden, Thermostate, Alarmsirenen, Bewässerung
-- **Shelly-Integration**: Automatischer Netzwerk-Scan (Gen1 + Gen2), Relay-Steuerung, Web-UI-Proxy mit Auto-Login
-- **Loxone UDP Push**: Gerätezustände werden bei jedem HmIP-Event als UDP-Pakete an den Loxone Miniserver übertragen
-- **Web-Interface**: Dashboard, Geräteübersicht, Heizungsseite, Status-Seite, Konfigurationseditor
-- **Authentifizierung**: Session-Auth für Web-UI, API-Key für HTTP-API
-
-## Wiki-Seiten
-
-| Seite | Inhalt |
-|---|---|
-| [Installation & Docker](Installation-und-Docker) | Docker-Setup, erster Start, Volume-Mounts |
-| [Konfiguration](Konfiguration) | config.yaml und internal_config.yaml erklärt |
-| [Homematic IP](Homematic-IP) | WebSocket-Verbindung, Gerätetypen, Alarm, Thermostat |
-| [Shelly](Shelly) | Auto-Scan, Steuerung, Web-UI-Proxy |
-| [Loxone UDP](Loxone-UDP) | UDP-Push-Format, Variablennamen, Loxone-Konfiguration |
-| [API-Referenz](API-Referenz) | Alle Endpunkte mit Request/Response-Beispielen |
-| [Web-Interface](Web-Interface) | Dashboard, Geräteseiten, Konfigurationseditor |
-
-## Architektur
-
-```
-main.py
-  ├── HmIPAdapter (WebSocket-Thread)
-  │     ├── hmip_websocket.py  – WebSocket-Loop, Reconnect
-  │     ├── hmip_messages.py   – Nachrichten-Builder (Steuerung)
-  │     └── loxone_udp.py      – UDP-Push bei jedem HmIP-Event
-  ├── ShellyAdapter
-  │     └── shelly_adapter.py  – Scan, Cache, Steuerung
-  └── Flask (waitress)
-        ├── routes.py          – Alle HTTP-Routen
-        └── templates/         – Jinja2-Templates
-```
-
-## Schnellstart
-
-```bash
-git clone https://github.com/derzico/homematic-bridge.git
-cd homematic-bridge
-cp config/config_sample.yaml config/config.yaml
-# config/config.yaml anpassen
-docker compose up -d --build
-```
-
-Web-Interface: `http://<host>:8080`
+- [Installation & Docker](Installation-und-Docker)
+- [Konfiguration](Konfiguration)
+- [Homematic IP](Homematic-IP)
+- [Shelly](Shelly)
+- [Loxone UDP](Loxone-UDP)
+- [API-Referenz](API-Referenz)
+- [Web-Interface](Web-Interface)
+- [Version 1.19](Version-1.19)

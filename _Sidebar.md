@@ -10,6 +10,7 @@
 - [Loxone UDP](Loxone-UDP)
 - [API-Referenz](API-Referenz)
 - [Web-Interface](Web-Interface)
+- [Version 1.19](Version-1.19)
 
 ## English
 
@@ -21,3 +22,4 @@
 - [Loxone UDP](Loxone-UDP-en)
 - [API Reference](API-Reference)
 - [Web Interface](Web-Interface-en)
+- [Version 1.19](Version-1.19-en)

@@ -2,46 +2,20 @@
 
 [Deutsch](Konfiguration) | [English](Configuration)
 
-The bridge uses two configuration files:
-
-| File | Purpose | In Git |
-|---|---|---|
-| `config/config.yaml` | User configuration | No |
-| `config/internal_config.yaml` | Internal deployment settings | Yes, with safe defaults |
-
-Use `config/config_sample.yaml` as the template for `config/config.yaml`.
-
-## Homematic IP
+Use `config/config_sample.yaml` as a template for private `config/config.yaml`.
 
 ```yaml
-homematic_hcu: hcu1-E461.local
-homematic_token:
-ssl_cert_path:
-ssl_verify: false
-plugin_id:
-```
-
-| Key | Description |
-|---|---|
-| `homematic_hcu` | Hostname or IP address of the HCU |
-| `homematic_token` | HmIP token requested with `app/request_token.py` |
-| `ssl_cert_path` | Optional custom certificate path |
-| `ssl_verify` | Enables or disables certificate verification |
-| `plugin_id` | Optional plugin identifier sent to the HCU |
-
-## Loxone UDP Push
-
-```yaml
+homematic_hcu: hcu.example.local
+homematic_token: <token>
+plugin_id: de.schnellniclas.homematic-bridge
+ssl_verify: true
+ssl_cert_path: config/hcu.crt
+require_api_key: true
+api_key_file: data/api_key.txt
 loxone:
-  miniserver_ip: 192.168.1.100
+  miniserver_ip:
   udp_port: 7777
-```
-
-If `miniserver_ip` is empty or the block is missing, UDP push is disabled.
-
-## Shelly
-
-```yaml
+  resync_interval_seconds: 300
 shelly:
   enabled: false
   subnet: "192.168.1.0/24"
@@ -50,48 +24,27 @@ shelly:
   password:
   scan_on_startup: false
   scan_interval_hours: 0
+energy:
+  enabled: false
+  interval_seconds: 60
+  retention_days: 90
+  timezone: Europe/Berlin
 ```
 
-| Key | Description |
-|---|---|
-| `enabled` | Enables Shelly scan and web UI integration |
-| `subnet` | CIDR subnet scanned for Shelly devices |
-| `timeout_sec` | Timeout per IP during the scan |
-| `username` / `password` | Credentials for protected Shelly devices |
-| `scan_on_startup` | Runs a scan during startup |
-| `scan_interval_hours` | Periodic scan interval, `0` disables it |
+Use your own HCU host and trusted certificate; do not disable TLS verification as a general workaround. The token workflow is `python app/request_token.py`, completed with the required HCU authorization. Scans accept IPv4 networks with at most 4096 addresses. Energy interval: 30–86400 seconds, retention: 1–730 local calendar days, timezone: valid IANA name. Loxone resync interval: 0 or 30–86400 seconds.
 
-## API Authentication
+Browser config edits are validated before persistence and applied at runtime. HCU host/token/plugin/TLS edits cause a controlled reconnect. The energy page saves its opt-in separately in `config/energy.yaml`, overriding the main energy block; invalid overrides fall back to the main configuration. Remove that sidecar deliberately if you want the main block to control it again.
+
+## internal_config.yaml
 
 ```yaml
-api_key:
-require_api_key: true
-api_key_file: data/api_key.txt
+system_state_path: data/system_state.json
+device_html_path: static/device_overview.html
+log_file: logs/bridge.log
+log_level: INFO
+health_stale_seconds: 60
+ack_timeout_seconds: 3
+# web_password_hash: <generated-hash>
 ```
 
-When `require_api_key` is enabled, API clients must send:
-
-```http
-X-API-Key: <key>
-```
-
-If `api_key` is empty, the bridge can use the fallback key from `api_key_file`.
-
-## Web Login
-
-The web UI uses session cookies. Set the password with:
-
-```bash
-docker compose exec homematic-bridge python app/set_password.py
-docker compose restart
-```
-
-The generated session secret is stored in `data/secret_key.bin`, so sessions survive container restarts when `data/` is persisted.
-
-## Runtime Changes
-
-The configuration editor writes `config/config.yaml`. Some settings can be applied immediately, but infrastructure-level changes such as HCU connection details or auth behavior may still require a restart.
-
----
-
-*[Installation](Installation-and-Docker) | [Homematic IP](Homematic-IP-en) | [Shelly](Shelly-en)*
+`health_stale_seconds` is retained for compatibility, not a file-age health cutoff. Readiness requires a valid initialized full snapshot. API-key precedence: environment `BRIDGE_API_KEY`, internal/main config, key file, generated key. Existing internal overrides of auth settings take precedence over the main config. Protect both configs, certificates, password hashes and all data/key files; never commit them. Docker mounts the config directory so atomic updates work, and mounts the certificate separately read-only.

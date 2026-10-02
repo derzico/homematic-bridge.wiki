@@ -1,79 +1,43 @@
-# Shelly-Integration
+# Shelly
 
 [Deutsch](Shelly) | [English](Shelly-en)
 
-Die Bridge erkennt Shelly-Geräte automatisch im Netzwerk und ermöglicht Steuerung sowie direkten Zugriff auf die Shelly-Web-Oberfläche über einen integrierten Proxy.
-
-## Unterstützte Generationen
-
-| Generation | Protokoll | Auth |
-|---|---|---|
-| Gen 1 (SHSW-1, SHPLG-S, SHEM, …) | REST-API (`/relay/0`, `/status`) | Basic Auth |
-| Gen 2 (Plus, Pro) | RPC-API (`/rpc/Switch.Set`) | Basic Auth |
-| Gen 3 | RPC-API | Basic Auth |
-
-## Automatischer Scan
-
-Beim Start und periodisch danach scannt die Bridge alle konfigurierten Netzwerke nach Shelly-Geräten. Gefundene Geräte werden in `data/shelly_devices.json` gecacht.
-
-Konfiguration in `config.yaml`:
-
 ```yaml
 shelly:
+  enabled: true
+  subnet: "192.168.1.0/24"
+  timeout_sec: 1.5
   username: admin
-  password: geheim
-  scan_networks:
-    - 192.168.2.0/24
-    - 192.168.1.0/24
+  password:
+  scan_on_startup: false
+  scan_interval_hours: 0
 ```
 
-## Relay-Steuerung per API
+Erkennung erfolgt manuell, sofern kein Start-/Intervallscan konfiguriert ist. Cache: `data/shelly_devices.json`. Gen1 nutzt Basic, Gen2+ RPC Digest mit festem Benutzer `admin`. Tatsächliche Switch-Komponenten werden aus dem Status ermittelt, nicht als fortlaufende Kanalnummern vorausgesetzt.
+
+## Geräteverwaltung
+
+- Löschen entfernt nur den Bridge-Cacheeintrag, keine Geräte-Konfiguration.
+- Netzwerk scannen behält bekannte Offline-Geräte.
+- Vollständig neu einlesen ersetzt den Cache nach erfolgreichem Scan; vorübergehend offline Geräte werden ebenfalls entfernt.
+- Ein noch erreichbares gelöschtes Gerät kehrt beim nächsten Scan zurück. Parallele Scan-/Lösch-/Statuszugriffe sind geschützt.
+
+## HTTP
 
 ```http
-POST /shelly/192.168.2.142/relay/0
-X-API-Key: <key>
+POST /api/shelly/<ip>/relay/<channel>
+X-API-Key: <api-key>
 Content-Type: application/json
 
-{
-  "on": true
-}
+{"on":true}
 ```
 
-Das URL-Schema lautet `POST /shelly/<ip>/relay/<channel>`. Das Gerät muss
-zuvor vom Shelly-Scan erkannt und im Cache vorhanden sein.
+Gerät/IP und tatsächlicher Kanal müssen im Cache stehen. Der Browser-Endpunkt `/shelly/<ip>/relay/<channel>` benötigt Session und CSRF, nicht nur den API-Key.
 
-## Web-UI-Proxy
+## Web UI
 
-Jedes Shelly-Gerät hat eine eigene Web-Oberfläche. Der Proxy leitet Anfragen transparent durch und loggt den Benutzer automatisch ein – kein separates Passwort eingeben nötig.
+`/shelly/<ip>/webui/` leitet zur separaten Geräte-Origin weiter. Kein Reverse-Proxy, keine JavaScript-Umschreibung und kein Passwort-Auto-Login. Nur gecachte IPv4-Adressen sind zulässig; der Browser muss das Gerät erreichen können.
 
-**URL-Schema:**
-```
-http://<bridge-ip>:8080/shelly/<geraet-ip>/webui/
-```
+## Energie
 
-Beispiel:
-```
-http://192.168.2.108:8080/shelly/192.168.2.142/webui/
-```
-
-Die Shelly-Seite im Web-Interface enthält für jedes Gerät einen direkten Link zum Proxy.
-
-### Technische Details
-
-- HTML-Antworten werden on-the-fly umgeschrieben (absolute URLs → Proxy-URLs)
-- Ein JavaScript-Interceptor leitet XHR-, Fetch- und `location.href`-Aufrufe durch den Proxy
-- `<meta http-equiv="refresh">`-Tags werden ebenfalls umgeschrieben
-- Authentifizierung erfolgt automatisch mit den konfigurierten Credentials
-
-## Shelly-Seite im Web-Interface
-
-Unter `/shelly` werden alle erkannten Geräte angezeigt:
-- Name, IP, Generation, Modell
-- Online/Offline-Status
-- Aktueller Relay-Zustand
-- Ein/Aus-Buttons
-- Link zur Web-Oberfläche
-
----
-
-*[← Homematic IP](Homematic-IP) | [Loxone UDP →](Loxone-UDP) | [API-Referenz →](API-Referenz) | [Web-Interface →](Web-Interface)*
+Optionale lokale Historie liest nur bestehende erreichbare Gen1-meter/emeter-Kanäle; keine zusätzlichen Scans, Relais-/Firmware-/Konfigurationsbefehle. Explizit auf `/energy` aktivieren; siehe [1.19](Version-1.19). Offline-Phantome sind keine Voraussetzung.
