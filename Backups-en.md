@@ -2,6 +2,18 @@
 
 [Deutsch](Backups) | [English](Backups-en)
 
+## Daily server timer
+
+Templates: `ops/systemd/homematic-bridge-backup.service` and `.timer`. Default installation paths are /root/homematic-bridge and /root/homematic-bridge-backups/scheduled; adjust before installation if needed. The server timer runs daily at 03:15 Europe/Berlin and keeps 14 completed backups. Persistent scheduling catches a missed run. No Mac/Codex schedule is needed.
+
+Install both units in /etc/systemd/system, verify them using systemd-analyze, reload systemd, and run the backup service once. Enable the timer only after that service succeeds: `systemctl enable --now homematic-bridge-backup.timer`. Check `systemctl list-timers homematic-bridge-backup.timer` and `systemctl show homematic-bridge-backup.service -p Result -p ExecMainStatus`. To disable: `systemctl disable --now homematic-bridge-backup.timer`.
+
+The service permits writes only to the backup destination and local Unix sockets for Docker metadata; it does not connect to devices or restart the bridge. Failures are visible in systemd/journal; external notifications are not configured. See the [official systemd timer documentation](https://github.com/systemd/systemd/blob/main/man/systemd.timer.xml).
+
+A closed WAL-mode SQLite database without any sidecars may use an immutable read-only fallback when opening it normally would require writing an index. Source identity/size/timestamps and sidecar absence are rechecked afterward; changes abort publication. Active WAL databases never bypass locks or ignore WAL.
+
+## Manual backup and verification
+
 Run the standalone Python 3.11+ tool from the installation:
 
 ```sh
